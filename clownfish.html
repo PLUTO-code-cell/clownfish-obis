@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小丑鱼观测地图 · OBIS</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: rgba(16, 20, 26, 0.88);
+    --line: #2a2f36;
+    --text: #e8e3da;
+    --muted: #9aa3ad;
+    --accent: #f5b041;
+    --prose: #d5cec2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+
+  #map { position: relative; height: 64vh; min-height: 400px; background: #0d1117; }
+
+  .topbar {
+    position: absolute; z-index: 1000; top: 0; left: 0; right: 0;
+    display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+    padding: 14px 16px 10px;
+    background: linear-gradient(180deg, rgba(8,10,14,0.94), rgba(8,10,14,0.55) 72%, transparent);
+    pointer-events: none;
+  }
+  .topbar > * { pointer-events: auto; }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: 0.02em; }
+  .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  select {
+    margin-left: auto;
+    background: #161b22; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px; max-width: 78vw;
+  }
+  select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .cards {
+    position: absolute; z-index: 1000; top: 82px; left: 16px;
+    display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 32px);
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; min-width: 92px; backdrop-filter: blur(6px);
+  }
+  .card .k { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .card .v { font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .card .v.small { font-size: 14px; }
+
+  .legend {
+    position: absolute; z-index: 1000; left: 16px; bottom: 28px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; backdrop-filter: blur(6px);
+  }
+  .legend .title { color: var(--muted); margin-bottom: 6px; }
+  .legend .swatch { display: inline-flex; align-items: center; margin-right: 10px; white-space: nowrap; }
+  .legend .swatch i { width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; display: inline-block; }
+
+  .status {
+    position: absolute; z-index: 1000; right: 16px; bottom: 28px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; color: var(--muted); max-width: 320px;
+  }
+  .status.err { color: #ffb4a8; border-color: #7a2e2e; background: rgba(60,18,18,0.92); }
+  .status.hide { display: none; }
+
+  .leaflet-tooltip {
+    background: #161b22; color: #e8e3da; border: 1px solid #3a4149;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45); font-size: 12px;
+  }
+  .leaflet-tooltip-top:before { border-top-color: #3a4149; }
+  .leaflet-control-attribution { background: rgba(13,17,23,0.7) !important; color: #7d8590; }
+  .leaflet-control-attribution a { color: #9aa3ad; }
+
+  .story { max-width: 860px; margin: 0 auto; padding: 30px 20px 6px; }
+  .story h2 { font-size: 18px; font-weight: 600; margin: 28px 0 10px; color: #f3ede2; }
+  .story h2:first-child { margin-top: 0; }
+  .story p { font-size: 15px; line-height: 1.85; color: var(--prose); margin: 0; }
+  .story strong { color: var(--accent); font-weight: 600; }
+  .story ul { margin: 0; padding-left: 20px; }
+  .story li { font-size: 14.5px; line-height: 1.8; color: var(--prose); margin: 10px 0; }
+  .story li b { color: var(--accent); font-weight: 600; }
+  .refs li { font-size: 13.5px; color: #c9c2b6; margin: 7px 0; }
+  .refs i { color: #b3ab9e; }
+
+  .foot {
+    max-width: 860px; margin: 30px auto 0; padding: 14px 20px 34px;
+    border-top: 1px solid #1d232b;
+    font-size: 12px; line-height: 1.8; color: #7d8590;
+  }
+  .foot .counter { margin-top: 10px; color: #9aa3ad; }
+  .foot .counter b { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div id="map">
+  <div class="topbar">
+    <div class="brand">
+      <h1>小丑鱼观测地图</h1>
+      <p>OBIS 公开观测记录 · 4 级格网（服务端聚合） · 颜色越暖 = 该格记录越多</p>
+    </div>
+    <select id="species" aria-label="选择物种"></select>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">观测记录</div><div class="v" id="c-records">—</div></div>
+    <div class="card"><div class="k">数据集</div><div class="v" id="c-datasets">—</div></div>
+    <div class="card"><div class="k">年份跨度</div><div class="v small" id="c-years">—</div></div>
+    <div class="card"><div class="k">AphiaID</div><div class="v small" id="c-aphia">—</div></div>
+  </div>
+
+  <div class="legend">
+    <div class="title">每格记录数</div>
+    <div id="legend-scale"></div>
+  </div>
+
+  <div class="status hide" id="status"></div>
+</div>
+
+<main class="story">
+  <section>
+    <h2>这张图在讲什么</h2>
+    <p>每个方格是一次服务端聚合的结果，颜色越暖，代表该海区的公开观测记录越多。它同时说明两件事：小丑鱼集中在<strong>印度洋—西太平洋的珊瑚礁三角区</strong>；以及“哪里有记录”很大程度取决于“哪里有人潜水、有人上传”——这是公民科学数据天然的<strong>采样偏差</strong>，不是物种真实丰度。</p>
+  </section>
+
+  <section>
+    <h2>从文献里搬过来的四条硬知识</h2>
+    <ul>
+      <li><b>雄性先熟与体型等级：</b>一个海葵里的群体由一对繁殖个体和若干非繁殖个体组成，雌性最大、雄性次之；Buston &amp; Cant (2006) 发现相邻等级体长比稳定在约 <b>1.26 倍</b>，个体的生长决策生成了群体的等级结构。</li>
+      <li><b>白条纹是细胞层面的事：</b>小丑鱼的白色条纹由<b>虹彩细胞（iridophore）</b>形成，Salis 等（含 Roux N., 2019）用转录组、药理处理与 CRISPR 验证，找到 fhl2a、fhl2b、saiyan、gpnmb、apoD1a 等一批相关基因。</li>
+      <li><b>性转换受社会控制：</b>Hattori 的系列工作（1991、1994 等）记录了海葵鱼“社会性控制生长”与“体型依赖的性转换”，以及群体间移动与配偶获取策略。</li>
+      <li><b>酸化会扰乱幼鱼归家：</b>Munday 等 (2009, PNAS) 发现，幼鱼在 pH 7.8 时会被原本回避的气味吸引，pH 7.6 时对所有气味线索不再响应；<b>作者本人提醒</b>，这一结果能否外推到野外种群仍不确定。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>参考资料</h2>
+    <ul class="refs">
+      <li>Buston, P. M. &amp; Cant, M. A. (2006). <i>Oecologia</i>, 149(2), 362–372.</li>
+      <li>Salis, P. et al. (2019). <i>Pigment Cell &amp; Melanoma Research</i>, 32(3), 391–402.</li>
+      <li>Munday, P. L. et al. (2009). Ocean acidification impairs olfactory discrimination and homing ability of a marine fish. <i>PNAS</i>, 106(6), 1848–1852.</li>
+      <li>Hattori, A. &amp; Yanagisawa, Y. (1991)；Hattori, A. (1994). 海葵鱼的社会性控制生长与体型依赖性转换。</li>
+      <li>数据：OBIS — Ocean Biodiversity Information System（<i>obis.org</i>，API v3：<i>api.obis.org</i>）。</li>
+      <li>记录多来自 iNaturalist 等公民科学项目（多为 CC BY-NC 4.0，公开使用请按许可署名）。</li>
+    </ul>
+  </section>
+</main>
+
+<div class="foot">
+  数据实时取自 OBIS API v3（statistics / taxon / occurrence-grid）· 底图 © OpenStreetMap contributors © CARTO<br />
+  格网是模型聚合，不等于物种真实丰度；如遇“数字卡显示 —”，多为接口暂时未返回，刷新即可。
+  <div class="counter" id="visit-counter" hidden>本页已被访问 <b id="visit-count">…</b> 次（每打开一次 +1）</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ================= 1. 初始化 Leaflet + CartoDB 深色底图 ================= */
+const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2 })
+  .setView([0, 120], 3);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  subdomains: 'abcd',
+  maxZoom: 12,
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+}).addTo(map);
+
+/* ================= 2. 五档暖色配色 ================= */
+const COLORS = ['#7a2e0e', '#b3470c', '#e07a1f', '#f5b041', '#ffe08a'];
+const BREAKS = [2, 5, 10, 20];   // 阈值：<2, 2-4, 5-9, 10-19, >=20
+
+function colorFor(n) {
+  if (n >= BREAKS[3]) return COLORS[4];
+  if (n >= BREAKS[2]) return COLORS[3];
+  if (n >= BREAKS[1]) return COLORS[2];
+  if (n >= BREAKS[0]) return COLORS[1];
+  return COLORS[0];
+}
+
+(function drawLegend() {
+  const labels = ['<2', '2–4', '5–9', '10–19', '≥20'];
+  document.getElementById('legend-scale').innerHTML = labels.map(function (t, i) {
+    return '<span class="swatch"><i style="background:' + COLORS[i] + '"></i>' + t + '</span>';
+  }).join('');
+})();
+
+/* ================= 3. 常量与状态 ================= */
+const BASE = 'https://api.obis.org/v3';
+const RES = 4;                 // OBIS 格网等级：4 → amphiprion ocellaris 共 376 格
+const $ = function (id) { return document.getElementById(id); };
+
+let gridLayer = null;          // 当前的格网图层
+let reqId = 0;                 // 请求序号，防止慢请求覆盖新结果
+
+const STATUS = $('status');
+function setStatus(text, isError) {
+  STATUS.textContent = text;
+  STATUS.className = 'status' + (isError ? ' err' : '') + (text ? '' : ' hide');
+}
+
+/* ================= 4. load(species)：三次 fetch → 数字卡 → AphiaID → 画格网 ================= */
+async function load(species) {
+  const myId = ++reqId;
+  setStatus('正在从 OBIS 拉取 ' + species + ' 的观测数据…', false);
+
+  try {
+    const enc = encodeURIComponent(species);
+
+    const [statRes, taxRes, gridRes] = await Promise.all([
+      fetch(BASE + '/statistics?scientificname=' + enc),
+      fetch(BASE + '/taxon/' + enc),
+      fetch(BASE + '/occurrence/grid/' + RES + '?scientificname=' + enc)
+    ]);
+    if (!statRes.ok || !taxRes.ok || !gridRes.ok) throw new Error('OBIS 接口返回异常');
+
+    const stat = await statRes.json();
+    const tax = await taxRes.json();
+    const geo = await gridRes.json();
+    if (myId !== reqId) return;   // 用户已经换了别的物种，丢弃旧结果
+
+    /* 数字卡 */
+    $('c-records').textContent = Number(stat.records || 0).toLocaleString('zh-CN');
+    $('c-datasets').textContent = Number(stat.datasets || 0).toLocaleString('zh-CN');
+    const yr = stat.yearrange || [];
+    $('c-years').textContent = yr.length === 2 ? (yr[0] + '–' + yr[1]) : '—';
+
+    /* AphiaID（WoRMS 编号） */
+    const first = (tax.results && tax.results[0]) || {};
+    $('c-aphia').textContent = first.taxonID ? String(first.taxonID) : '—';
+
+    /* 画格网：geo 是 GeoJSON FeatureCollection，每格 properties.n = 该格记录数 */
+    if (gridLayer) { map.removeLayer(gridLayer); gridLayer = null; }
+
+    gridLayer = L.geoJSON(geo, {
+      style: function (f) {
+        return {
+          fillColor: colorFor(f.properties.n),
+          fillOpacity: 0.62,
+          color: '#0d1117',
+          weight: 0.5,
+          opacity: 0.4
+        };
+      },
+      onEachFeature: function (f, layer) {
+        const n = f.properties.n;
+        layer.bindTooltip('<b>' + n + '</b> 条记录', { sticky: true, direction: 'top' });
+        layer.on('mouseover', function () {
+          layer.setStyle({ fillOpacity: 0.95, color: '#ffe8b0', weight: 1.4, opacity: 1 });
+          layer.bringToFront();
+        });
+        layer.on('mouseout', function () {
+          gridLayer.resetStyle(layer);
+        });
+      }
+    }).addTo(map);
+
+    const b = gridLayer.getBounds();
+    if (b && b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 6 });
+
+    const count = (geo.features || []).length;
+    setStatus(count ? (count + ' 个格网 · OBIS 服务端聚合（grid/' + RES + '）') : '该物种暂无格网数据', false);
+  } catch (err) {
+    if (myId !== reqId) return;
+    setStatus('加载失败：' + (err && err.message ? err.message : err) + '（请检查网络后重试）', true);
+  }
+}
+
+/* ================= 5. 物种下拉框 ================= */
+const SPECIES = [
+  { sp: 'Amphiprion ocellaris', label: 'Amphiprion ocellaris · 眼斑双锯鱼（公子小丑）' },
+  { sp: 'Amphiprion percula', label: 'Amphiprion percula · 真公子小丑' },
+  { sp: 'Amphiprion clarkii', label: 'Amphiprion clarkii · 克氏双锯鱼' },
+  { sp: 'Amphiprion bicinctus', label: 'Amphiprion bicinctus · 红海小丑鱼' },
+  { sp: 'Amphiprion frenatus', label: 'Amphiprion frenatus · 番茄小丑' },
+  { sp: 'Amphiprion polymnus', label: 'Amphiprion polymnus · 鞍背小丑' },
+  { sp: 'Amphiprion sebae', label: 'Amphiprion sebae · 塞巴小丑' }
+];
+
+const sel = $('species');
+SPECIES.forEach(function (s) {
+  const opt = document.createElement('option');
+  opt.value = s.sp;
+  opt.textContent = s.label;
+  sel.appendChild(opt);
+});
+
+sel.addEventListener('change', function () { load(sel.value); });
+
+load(SPECIES[0].sp);
+
+/* ================= 6. 访问计数器（abacus：免费公开计数接口，每次打开 +1） ================= */
+(function () {
+  const box = document.getElementById('visit-counter');
+  const num = document.getElementById('visit-count');
+  if (!box || !num) return;
+  fetch('https://abacus.jasoncameron.dev/hit/clownfish-obis/home')
+    .then(function (r) { if (!r.ok) throw new Error('counter ' + r.status); return r.json(); })
+    .then(function (d) {
+      if (d && typeof d.value === 'number') {
+        num.textContent = d.value.toLocaleString('zh-CN');
+        box.hidden = false;
+      }
+    })
+    .catch(function () { /* 计数器不可用时静默隐藏，不影响页面 */ });
+})();
+</script>
+</body>
+</html>
