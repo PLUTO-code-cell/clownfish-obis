@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html data-page-node-id="PSgLukovGFQK6WU1X79xgG" lang="zh-CN">
-<head data-page-node-id="X8UuBVbTNP63XY6lzXahOr">
-<script data-page-node-id="XmeBE8r2S0Zg00JEHqyDmo" src="/page/page_comm/inject.js"></script>
-<meta data-page-node-id="yAauhFOMUEosXYYzbd22NZ" charset="utf-8">
-<meta data-page-node-id="Mzk7mgLNDUlojPk2wvtcOh" content="width=device-width, initial-scale=1" name="viewport">
-<title data-page-node-id="wEg32O8abHpFbY4YxpZHq6" data-pnid-children="hS3qe69DwnWqfIFJioChlk">小丑鱼观测地图 · OBIS</title>
-<script data-page-node-id="AIPaOEhXTG289CGvklMGNm" async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-<link data-page-node-id="jTYwcSqQiItLsQO0VzCi19" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'" rel="stylesheet">
-<style data-page-node-id="6jqrkQJMUWMxHMCEgQb4RJ" data-pnid-children="UIGfCrq5Nn4S65WaMdY8D1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小丑鱼观测地图 · OBIS</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'" />
+<style>
   :root {
     --bg: #f2f9fa;          /* 浅海白：页面底色，柔和不刺眼 */
     --panel: rgba(255, 255, 255, 0.93);
@@ -154,77 +154,77 @@
   .foot .counter b { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>
 </head>
-<body data-page-node-id="YQsg4NwszIXbid0mxqrNdq">
+<body>
 
-<div data-page-node-id="X048sq9CpeYGJ0P29K2ywr" id="map">
-  <div data-page-node-id="eKNHj5EN5caKltw8BnUtY8" class="topbar">
-    <div data-page-node-id="tRdV86ePTXhdnrAGZuvTqB" class="brand">
-      <h1 data-page-node-id="4viHjPlG2MD834M80dxhRm"><!--pnid:FPExm6i5lcLyntdSOfnmnr-->小丑鱼观测地图</h1>
-      <p data-page-node-id="zJIrx6JSBUdanvUPwOVPWG"><!--pnid:jaLQjVLnFFBjmxVU8Epr1W-->OBIS 公开观测记录 · 点位 / 密度 / 格网三种视图 · 每个点 = 1 条记录</p>
+<div id="map">
+  <div class="topbar">
+    <div class="brand">
+      <h1>小丑鱼观测地图</h1>
+      <p>OBIS 公开观测记录 · 点位 / 密度 / 格网三种视图 · 每个点 = 1 条记录</p>
     </div>
-    <select data-page-node-id="5e24jt6OTBCg482Unwti7C" aria-label="选择物种" id="species"></select>
+    <select id="species" aria-label="选择物种"></select>
   </div>
 
-  <div data-page-node-id="yI3ffIO8iDAYdR8mpRdslP" class="cards">
-    <div data-page-node-id="TznidnzktIEPa4IJUf5qka" class="card"><div data-page-node-id="uM9D06ByWIsLJbGA62DZZG" class="k"><!--pnid:xfBQK26wgVDxiLkNbibzJw-->观测记录</div><div data-page-node-id="2RlM30UuHNKAUvGNR0flW6" class="v" id="c-records"><!--pnid:rVVe3lFV2ePeMNYScuAOCL-->—</div></div>
-    <div data-page-node-id="mKCBXEhkAoX4j3xTZUWEIb" class="card"><div data-page-node-id="Lpoek1aJ8uW3aRMnGI3zhv" class="k"><!--pnid:25qHbnYlbVAy1tNxp5vOMc-->数据集</div><div data-page-node-id="iXLvxaG1ZoayiB0oXBz3OM" class="v" id="c-datasets"><!--pnid:Q1AK0A3a9ee1NMmt4EeGSR-->—</div></div>
-    <div data-page-node-id="54DGxYF08606H0NQIseawz" class="card"><div data-page-node-id="1gpGl4ty2eCkvWMFF7fcyz" class="k"><!--pnid:yqSRGHc06z2jDFoJ1SQSGJ-->年份跨度</div><div data-page-node-id="8F6Z7ZKdKiZAiYEP6lcNS3" class="v small" id="c-years"><!--pnid:2WNCqBEszO23vmK0xQvJE1-->—</div></div>
-    <div data-page-node-id="cOewANZwoc6JwNyDABWoQ1" class="card"><div data-page-node-id="M2sBcW4Ho3dsuxPmSjhkUu" class="k"><!--pnid:mIlhY1wMxhEesVDgXKUqg2-->AphiaID</div><div data-page-node-id="iLMmYf0DzakpKbzqHYl3WW" class="v small" id="c-aphia"><!--pnid:7Y0NNIDhHpHzgSOMsF37Ha-->—</div></div>
+  <div class="cards">
+    <div class="card"><div class="k">观测记录</div><div class="v" id="c-records">—</div></div>
+    <div class="card"><div class="k">数据集</div><div class="v" id="c-datasets">—</div></div>
+    <div class="card"><div class="k">年份跨度</div><div class="v small" id="c-years">—</div></div>
+    <div class="card"><div class="k">AphiaID</div><div class="v small" id="c-aphia">—</div></div>
   </div>
 
-  <div data-page-node-id="ehlnSVWTzrfuLA0FQwVgq8" class="legend">
-    <div data-page-node-id="RdtfIJZBaDsHNDDrvneiJc" aria-label="切换视图" class="modes" id="modes" role="group">
-      <button data-page-node-id="wUbDFmGIqcW1r7ziMOg0So" class="on" data-mode="points" type="button"><!--pnid:a8gqFFZh4gdNzbcswbj3yc-->观测点位</button>
-      <button data-page-node-id="p3HiC2p9yLk4nTbIrLHkb0" data-mode="heat" type="button"><!--pnid:OD5f8qlF7VxvkXvmaUu6WY-->密度热力</button>
-      <button data-page-node-id="XK8Iaax3WcwgC8vHu2PUE1" data-mode="grid" type="button"><!--pnid:qGvwFVto4874t0Td0d64K4-->4° 格网</button>
+  <div class="legend">
+    <div class="modes" id="modes" role="group" aria-label="切换视图">
+      <button type="button" data-mode="points" class="on">观测点位</button>
+      <button type="button" data-mode="heat">密度热力</button>
+      <button type="button" data-mode="grid">4° 格网</button>
     </div>
-    <div data-page-node-id="rRcz5zxGt2INYg7A6ALUX9" class="title" id="legend-title"><!--pnid:tCkQCxindBNyCKVSz28OkO-->加载中…</div>
-    <div data-page-node-id="B8NwbnlwQsOli5gh0TT14A" id="legend-scale"></div>
+    <div class="title" id="legend-title">加载中…</div>
+    <div id="legend-scale"></div>
   </div>
 
-  <div data-page-node-id="y4Lp2hpXfazxm0kOfQHpLS" class="status hide" id="status"></div>
+  <div class="status hide" id="status"></div>
 </div>
 
-<main data-page-node-id="Zi5f071KTkjFhhBBppDDj2" class="story">
-  <section data-page-node-id="DnpA3GvAt1XFBukv5xQG5L">
-    <h2 data-page-node-id="KULLCwfqu6i2sePSV2KxkU"><!--pnid:OrENViEpenxScSG0g9cA4i-->这张图在讲什么</h2>
-    <p data-page-node-id="0gTqLjujhtgo7igAcPBUZm"><!--pnid:VeDn9unIgWJnpNXmYFesS0-->默认视图里，<strong data-page-node-id="F0oKtKM7mwz9U6vCz93Ih4"><!--pnid:2n1TAeNxHVReGEnu5BCMq8-->每一个橙点就是一条公开观测记录</strong><!--pnid:kU40PqieV966hY0zS1pErn-->的位置——点越密，说明那里被记录得越多。可以清楚看到小丑鱼集中在<strong data-page-node-id="zQR9WH4S3K3hS2jv37uwwn"><!--pnid:uqGl2DosOd3LReblF4CrhO-->红海、印度洋—西太平洋的珊瑚礁三角区</strong><!--pnid:DztmnyIFzMRqgxeGcAjW7X-->（印尼、菲律宾、大堡礁一带）；切到“密度热力”看整体浓淡，切到“4° 格网”看每格汇总。但“哪里有记录”很大程度取决于“哪里有人潜水、有人上传”——这是公民科学数据天然的<strong data-page-node-id="vJx3pGgCWk5jzYNwLepG4J"><!--pnid:apLqyLbI7u5t2HDCsaSIio-->采样偏差</strong><!--pnid:MBZvrhRlPcqOAEJCjTbB9u-->，不是物种真实丰度。另外，底图上的灰色数字为洋底水深（米），非记录数。</p>
+<main class="story">
+  <section>
+    <h2>这张图在讲什么</h2>
+    <p>默认视图里，<strong>每一个橙点就是一条公开观测记录</strong>的位置——点越密，说明那里被记录得越多。可以清楚看到小丑鱼集中在<strong>红海、印度洋—西太平洋的珊瑚礁三角区</strong>（印尼、菲律宾、大堡礁一带）；切到“密度热力”看整体浓淡，切到“4° 格网”看每格汇总。但“哪里有记录”很大程度取决于“哪里有人潜水、有人上传”——这是公民科学数据天然的<strong>采样偏差</strong>，不是物种真实丰度。另外，底图上的灰色数字为洋底水深（米），非记录数。</p>
   </section>
 
-  <section data-page-node-id="rZh6DaDf2KeL3rSwuqYjUh">
-    <h2 data-page-node-id="Ncqvh1XKihs5TSHHnvmbtm"><!--pnid:ZyVYz6z9Tq2M2M4pHZ2M4s-->从文献里搬过来的四条硬知识</h2>
-    <ul data-page-node-id="W6TEKiXztmYbsLGhwSXg9n" class="know">
-      <li data-page-node-id="ozEEqDxEkrV7K13GfQXv6c"><span data-page-node-id="30JnW02Es1gqtni8DHGZbG" class="no"><!--pnid:dVlLBCrqqNm6QOQCwqyauS-->[1]</span><b data-page-node-id="8wT3IndlUTF3QYJQCtXrtH"><!--pnid:vmRipwAoEsWfMCxxzife6Q-->雄性先熟与体型等级：</b><!--pnid:N0NQLrs86Mojy7ty8JBAnK-->一个海葵里的群体由一对繁殖个体和若干非繁殖个体组成，雌性最大、雄性次之；Buston &amp; Cant (2006) 发现相邻等级体长比稳定在约 <b data-page-node-id="CorMHxTpNGeOar6sgAc4zp"><!--pnid:63YWTFaFZWI9NbNLALcfKL-->1.26 倍</b><!--pnid:MZbR8n4KZhPxFdyMmu8VZG-->，个体的生长决策生成了群体的等级结构。</li>
-      <li data-page-node-id="yV0u0hJBSpX0WkkBpnTF8D"><span data-page-node-id="iDerWvUTGCLCN0M4biGNsu" class="no"><!--pnid:2mxx1oOsqjo1j5R9lrrQ8A-->[2]</span><b data-page-node-id="LX0f1iBXdBiw8VTfMRBFch"><!--pnid:dsyS7azhQnp0Z40znLnO2L-->白条纹是细胞层面的事：</b><!--pnid:kUeeFx6OoCoSNf4QKCQ5cy-->小丑鱼的白色条纹由<b data-page-node-id="SWKy6P5blHE8nZMZNHL9wf"><!--pnid:f3iWNjBKRSZ7GwrHgvO8EB-->虹彩细胞（iridophore）</b><!--pnid:OEjhcxcuV09Pf31GZattO5-->形成，Salis 等（含 Roux N., 2019）用转录组、药理处理与 CRISPR 验证，找到 fhl2a、fhl2b、saiyan、gpnmb、apoD1a 等一批相关基因。</li>
-      <li data-page-node-id="3IgiptqM00s9MO89uFJUY6"><span data-page-node-id="9NR1ayZnNcVa3DXoA1JJi9" class="no"><!--pnid:JuGL5GIX0V12RqrXePocVv-->[3]</span><b data-page-node-id="LUq79RvaAabykq7bzwqXaT"><!--pnid:3lxxbZIBduBRwhnm37VYLN-->性转换受社会控制：</b><!--pnid:aQ0skzlN5LTMGppUKvkb9o-->Hattori 的系列工作（1991、1994 等）记录了海葵鱼“社会性控制生长”与“体型依赖的性转换”，以及群体间移动与配偶获取策略。</li>
-      <li data-page-node-id="Hhgf5y7cdBmCEGXwtuRnsT"><span data-page-node-id="QfNJKDw1fNc1y4jF1OcVnP" class="no"><!--pnid:6sXH7DjSynkzFzJ5jdmFiW-->[4]</span><b data-page-node-id="66cSsbRnfO1DOCFB74VT4t"><!--pnid:Yu3qneC4QDjqrEYuc4GFRn-->酸化会扰乱幼鱼归家：</b><!--pnid:QAnsrHZZkxgANNOyJj5p6u-->Munday 等 (2009, PNAS) 发现，幼鱼在 pH 7.8 时会被原本回避的气味吸引，pH 7.6 时对所有气味线索不再响应；<b data-page-node-id="tQkIIeC54pzLkQfjSOuREx"><!--pnid:E6J6WG3rgSqqqxly3BGuVa-->作者本人提醒</b><!--pnid:tpyNdMHfFnyzK3udJAcCCZ-->，这一结果能否外推到野外种群仍不确定。</li>
+  <section>
+    <h2>从文献里搬过来的四条硬知识</h2>
+    <ul class="know">
+      <li><span class="no">[1]</span><b>雄性先熟与体型等级：</b>一个海葵里的群体由一对繁殖个体和若干非繁殖个体组成，雌性最大、雄性次之；Buston &amp; Cant (2006) 发现相邻等级体长比稳定在约 <b>1.26 倍</b>，个体的生长决策生成了群体的等级结构。</li>
+      <li><span class="no">[2]</span><b>白条纹是细胞层面的事：</b>小丑鱼的白色条纹由<b>虹彩细胞（iridophore）</b>形成，Salis 等（含 Roux N., 2019）用转录组、药理处理与 CRISPR 验证，找到 fhl2a、fhl2b、saiyan、gpnmb、apoD1a 等一批相关基因。</li>
+      <li><span class="no">[3]</span><b>性转换受社会控制：</b>Hattori 的系列工作（1991、1994 等）记录了海葵鱼“社会性控制生长”与“体型依赖的性转换”，以及群体间移动与配偶获取策略。</li>
+      <li><span class="no">[4]</span><b>酸化会扰乱幼鱼归家：</b>Munday 等 (2009, PNAS) 发现，幼鱼在 pH 7.8 时会被原本回避的气味吸引，pH 7.6 时对所有气味线索不再响应；<b>作者本人提醒</b>，这一结果能否外推到野外种群仍不确定。</li>
     </ul>
   </section>
 
-  <section data-page-node-id="5nlK8uIzOaGTmSOYE3mvqE">
-    <h2 data-page-node-id="L1dweAVzh4QciweC05L1Gd"><!--pnid:KXm5RfVNIhqRUI4IEmYOoF-->参考资料</h2>
-    <ul data-page-node-id="abrBnAgmU3ffUS7FoUnQpR" class="refs">
-      <li data-page-node-id="bOFXSWFSOzCYD7Ty4zICqB"><!--pnid:irfm2NRQ8KVNxWhrAgmgYy-->Buston, P. M. &amp; Cant, M. A. (2006). <i data-page-node-id="IqObikUBBIhVBPQw25rew0"><!--pnid:0QCxFL7ZRbijktHyzn9zRo-->Oecologia</i><!--pnid:2zJouu23j6URFCJmuYctLa-->, 149(2), 362–372.</li>
-      <li data-page-node-id="x2jHlKjKLWMjhAr0pbYGTx"><!--pnid:50DICTGNhVyWiTAYdKtqfM-->Salis, P. et al. (2019). <i data-page-node-id="JoJsRBxYdupygGR4MTfGlU"><!--pnid:cgHJADlZTxWCdYqIV83K8n-->Pigment Cell &amp; Melanoma Research</i><!--pnid:T7SCH9JgrkiHjZdI2pQ5bs-->, 32(3), 391–402.</li>
-      <li data-page-node-id="7jN2cpQcZQM0aqUNSfO31f"><!--pnid:QiCjTEUGI6pN9vfQKyXcfu-->Hattori, A. &amp; Yanagisawa, Y. (1991)；Hattori, A. (1994). 海葵鱼的社会性控制生长与体型依赖性转换。</li>
-      <li data-page-node-id="HPrfLZEkziuDnakDD11344"><!--pnid:wvq8hnGYclUoUOsMBSK7Pm-->Munday, P. L. et al. (2009). Ocean acidification impairs olfactory discrimination and homing ability of a marine fish. <i data-page-node-id="fIcTl6vUUbWB3bz9Vr3IQB"><!--pnid:KrU9HYbVqKvhPv8SWbXh6h-->PNAS</i><!--pnid:aSgRvdh2P2sfHmNrblNh05-->, 106(6), 1848–1852.</li>
-      <li data-page-node-id="eG9yk8DJe19HUFjpYdddRN"><!--pnid:xpYE7OjYUnMgpd5NB7ZtHG-->数据：OBIS — Ocean Biodiversity Information System（<i data-page-node-id="FBnIxDz0aZ9w8DF3taGR5M"><!--pnid:tMnkmaz4I4H7J3WX9Z8bn3-->obis.org</i><!--pnid:yJGDEh2rYf0NwdoavIu0CM-->，API v3：<i data-page-node-id="wzWfrSMowLUyiwyugJ3wSe"><!--pnid:e8H6IDXUGs1t3YMuFSTAxz-->api.obis.org</i><!--pnid:WqiXKc7Y6g9xmhrZnThrHg-->）。</li>
-      <li data-page-node-id="aFEcgAIaA8mMzbbw8cv1cj"><!--pnid:koVpj0WUYplaRwLRPuHcJ4-->记录多来自 iNaturalist 等公民科学项目（多为 CC BY-NC 4.0，公开使用请按许可署名）。</li>
+  <section>
+    <h2>参考资料</h2>
+    <ul class="refs">
+      <li>Buston, P. M. &amp; Cant, M. A. (2006). <i>Oecologia</i>, 149(2), 362–372.</li>
+      <li>Salis, P. et al. (2019). <i>Pigment Cell &amp; Melanoma Research</i>, 32(3), 391–402.</li>
+      <li>Hattori, A. &amp; Yanagisawa, Y. (1991)；Hattori, A. (1994). 海葵鱼的社会性控制生长与体型依赖性转换。</li>
+      <li>Munday, P. L. et al. (2009). Ocean acidification impairs olfactory discrimination and homing ability of a marine fish. <i>PNAS</i>, 106(6), 1848–1852.</li>
+      <li>数据：OBIS — Ocean Biodiversity Information System（<i>obis.org</i>，API v3：<i>api.obis.org</i>）。</li>
+      <li>记录多来自 iNaturalist 等公民科学项目（多为 CC BY-NC 4.0，公开使用请按许可署名）。</li>
     </ul>
   </section>
 </main>
 
-<div data-page-node-id="sCGMJGjuJPJI34zSw00Q5u" class="foot"><!--pnid:I5SC3wIZ003ikdMiFpXhAs-->
-  数据实时取自 OBIS API v3（statistics / taxon / occurrence / occurrence-grid）· 底图 © Esri（Ocean Base）<br data-page-node-id="PmKEElwHlPbcOkdhzn1st3"><!--pnid:3obZmfoFu4E4cdbbgBMtFZ-->
+<div class="foot">
+  数据实时取自 OBIS API v3（statistics / taxon / occurrence / occurrence-grid）· 底图 © Esri（Ocean Base）<br />
   点位与热力是逐条记录的叠加，格网是模型聚合，都不等于物种真实丰度；如遇“数字卡显示 —”，多为接口暂时未返回，刷新即可。
-  <div data-page-node-id="Vum5ECzUJE9uqkUEzB2h15" class="counter" hidden id="visit-counter"><!--pnid:VId0euZf6OBU4BMyEhkHtb-->本页已被访问 <b data-page-node-id="d49yNSLudINWRMgYRATNOe" id="visit-count"><!--pnid:fcPaw15RduQoVUV8bjs8FR-->…</b><!--pnid:fJOuoE1UHo5Qizujt0rwNV--> 次（每打开一次 +1）</div>
+  <div class="counter" id="visit-counter" hidden>本页已被访问 <b id="visit-count">…</b> 次（每打开一次 +1）</div>
 </div>
 
-<script data-page-node-id="PHQmacLwiKyYV8YdyrpOpm" onerror="window.__lfFallback=1" src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script data-page-node-id="2SKQGURddCG9wjee6m1NL3" data-pnid-children="jzxadfa8pCdzGvok3tlgbl">if (window.__lfFallback) document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
-<script data-page-node-id="80OFzQn5lYmTmjkzF3JmvX" onerror="window.__heatFallback=1" src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<script data-page-node-id="a7EaN5o14i5jlXa1mqBz23" data-pnid-children="QljgWZS2xpI9rL3hWZXbX6">if (window.__heatFallback) document.write('<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"><\/script>');</script>
-<script data-page-node-id="UOZVkHT4FGRAaHUlGDAvX5" data-pnid-children="z4V55cuBxr68i7Nlq5Xcpi">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" onerror="window.__lfFallback=1"></script>
+<script>if (window.__lfFallback) document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js" onerror="window.__heatFallback=1"></script>
+<script>if (window.__heatFallback) document.write('<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"><\/script>');</script>
+<script>
 /* ================= 1. 初始化 Leaflet + 明亮海洋底图 ================= */
 const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2 })
   .setView([0, 120], 3);
